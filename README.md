@@ -19,13 +19,13 @@ Capturas da interface atual com dados fictícios de demonstração. Clique nas i
 
 Painel com indicadores da equipe, pessoas cadastradas, análise de folhas enviadas e histórico individual de registros de ponto.
 
-[![Visão geral do gestor no desktop, com indicadores, lista da equipe e últimos registros de ponto](docs/previa-desktop.png)](docs/previa-desktop.png)
+[![Painel atual do gestor com a identidade visual do Senac Labs, equipe, aprovação de folhas e histórico de ponto](docs/interfaces/gestor-desktop-ba86e3bc.png)](docs/interfaces/gestor-desktop-ba86e3bc.png)
 
 ### Meu ponto — celular
 
 Interface do estagiário ou bolsista para registrar entrada e saída com geolocalização, consultar os registros do dia e acompanhar as horas do mês.
 
-[![Tela Meu ponto no celular, com relógio, botão para registrar entrada e resumo das horas do mês](docs/previa-mobile.png)](docs/previa-mobile.png)
+[![Tela atual Meu ponto no celular com a identidade visual do Senac Labs, relógio, registro de entrada e resumo das horas](docs/interfaces/meu-ponto-mobile-8984e8c9.png)](docs/interfaces/meu-ponto-mobile-8984e8c9.png)
 
 ## Instalação no Windows
 
