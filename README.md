@@ -15,6 +15,12 @@ O sistema oferece jornadas de **4 ou 6 horas**, histórico individual, registro 
 
 Capturas da interface atual com dados fictícios de demonstração. Clique nas imagens para visualizá-las em tamanho original.
 
+### Login
+
+Acesso de gestores, estagiários e bolsistas com usuário e senha fornecidos pela instituição.
+
+[![Tela de login com a identidade visual do Senac Labs e campos de usuário e senha](docs/interfaces/login-desktop-5d3ee15d.png)](docs/interfaces/login-desktop-5d3ee15d.png)
+
 ### Visão geral do gestor — desktop
 
 Painel com indicadores da equipe, pessoas cadastradas, análise de folhas enviadas e histórico individual de registros de ponto.
