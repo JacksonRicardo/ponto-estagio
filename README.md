@@ -2,6 +2,22 @@
 
 Aplicação Django 5.2 LTS, HTML, CSS e Bootstrap 5, em português. Desenvolvida a partir da estrutura de `Pontos estágiário (1).xlsx`. Banco SQLite para execução local; Python 3.12 a 3.14 recomendado.
 
+## Interfaces do sistema
+
+Capturas de demonstração com dados fictícios. Clique nas imagens para visualizá-las em tamanho original.
+
+### Visão geral do gestor — desktop
+
+Painel com indicadores da equipe, pessoas cadastradas, acesso às folhas mensais e últimos registros de ponto.
+
+[![Visão geral do gestor no desktop, com indicadores, lista da equipe e últimos registros de ponto](docs/previa-desktop.png)](docs/previa-desktop.png)
+
+### Meu ponto — celular
+
+Interface do estagiário ou bolsista para registrar entrada e saída com geolocalização, consultar os registros do dia e acompanhar as horas do mês.
+
+[![Tela Meu ponto no celular, com relógio, botão para registrar entrada e resumo das horas do mês](docs/previa-mobile.png)](docs/previa-mobile.png)
+
 ## Executar no Windows
 
 ```powershell
