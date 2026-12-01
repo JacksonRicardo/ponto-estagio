@@ -8,3 +8,9 @@ private_uploads/
 staticfiles/
 artifacts/
 *.zip
+
+# Documentos gerados e notas internas locais
+/docs/*.pdf
+/docs/*.xlsx
+/docs/analise-planilha.md
+/docs/validacao.md

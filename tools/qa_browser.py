@@ -44,12 +44,11 @@ def main():
                 workplace=place, start_date=date(2026, 1, 1))
         output = ROOT / 'artifacts'
         output.mkdir(exist_ok=True)
-        docs = ROOT / 'docs'
         report = build_report(intern, timezone.localdate().year, timezone.localdate().month)
         today = timezone.localdate()
         can_punch_today = today.weekday() < 5 and today not in calendar_for(place, today.year)
-        (docs / 'exemplo-folha.pdf').write_bytes(sheet_pdf(report))
-        (docs / 'exemplo-folha.xlsx').write_bytes(sheet_xlsx(report))
+        (output / 'exemplo-folha.pdf').write_bytes(sheet_pdf(report))
+        (output / 'exemplo-folha.xlsx').write_bytes(sheet_xlsx(report))
         manager_client = Client()
         manager_client.force_login(manager)
         manager_session = manager_client.cookies['sessionid'].value
@@ -112,7 +111,7 @@ def main():
                 assert page.get_by_role('columnheader', name='Intervalo saída').count() == 0
                 context.add_cookies([{'name':'sessionid', 'value':manager_session, 'url':url}])
                 page.goto(url, wait_until='networkidle')
-                page.get_by_role('link', name='Cadastrar estagiário', exact=False).click()
+                page.get_by_role('link', name='Cadastrar pessoa', exact=False).click()
                 assert page.get_by_role('radio', name='4 horas por dia').is_visible()
                 assert page.get_by_role('radio', name='6 horas por dia').is_visible()
                 page.get_by_role('radio', name='4 horas por dia').check()
