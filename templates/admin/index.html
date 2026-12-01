@@ -1,0 +1,20 @@
+{% extends "admin/base_site.html" %}{% load i18n log %}
+{% block bodyclass %}{{ block.super }} dashboard admin-dashboard{% endblock %}
+{% block coltype %}colM{% endblock %}
+{% block nav-breadcrumbs %}{% endblock %}
+{% block nav-sidebar %}{% endblock %}
+{% block content_title %}{% endblock %}
+{% block content %}
+<div id="content-main" class="admin-dashboard-main">
+  <header class="admin-hero"><div><span class="admin-eyebrow">SENAC RIO GRANDE DO NORTE</span><h1>Seu painel de administração.</h1><p>Cadastros, jornadas e documentos em um só lugar.</p></div><a class="button admin-platform-link" href="{% url 'dashboard' %}">Abrir gestão de ponto →</a></header>
+  {% if admin_metrics %}<div class="admin-metrics">
+    {% for metric in admin_metrics %}<a href="{{ metric.url }}" class="admin-metric"><span class="admin-metric-icon" aria-hidden="true">{% if metric.icon == 'people' %}♙{% elif metric.icon == 'clock' %}◷{% elif metric.icon == 'location' %}◎{% else %}▤{% endif %}</span><span class="admin-metric-label">{{ metric.label }}</span><strong>{{ metric.value }}</strong><small>{{ metric.caption }}</small></a>{% endfor %}
+  </div>{% endif %}
+  <section class="admin-shortcuts" aria-label="Atalhos para a gestão"><a href="{% url 'dashboard' %}#recent-records"><span aria-hidden="true">◷</span><div><strong>Consultar jornadas</strong><small>Histórico por estagiário ou bolsista</small></div><span aria-hidden="true">→</span></a><a href="{% url 'dashboard' %}#pending-reviews"><span aria-hidden="true">◎</span><div><strong>Validar localidades</strong><small>Analisar batidas fora do local autorizado</small></div><span aria-hidden="true">→</span></a><a href="{% url 'dashboard' %}#sheet-documents"><span aria-hidden="true">▤</span><div><strong>Conferir folhas</strong><small>Baixar e avaliar os PDFs enviados</small></div><span aria-hidden="true">→</span></a></section>
+  <div class="admin-dashboard-grid">
+    <section class="admin-modules"><h2>Cadastros e consultas</h2>{% include "admin/app_list.html" with app_list=app_list show_changelinks=True %}</section>
+    <aside class="admin-activity"><h2>Sua atividade recente</h2><p>Últimas ações realizadas nesta administração.</p>{% get_admin_log 6 as admin_log for_user user %}<ul>{% for entry in admin_log %}<li><span class="admin-activity-dot" aria-hidden="true"></span><div>{% if entry.is_deletion or not entry.get_admin_url %}<strong>{{ entry.object_repr }}</strong>{% else %}<a href="{{ entry.get_admin_url }}">{{ entry.object_repr }}</a>{% endif %}<small>{{ entry.content_type.name|capfirst }} · {{ entry.action_time|date:'d/m H:i' }}</small></div></li>{% empty %}<li class="admin-activity-empty">Suas próximas ações aparecerão aqui.</li>{% endfor %}</ul></aside>
+  </div>
+</div>
+{% endblock %}
+{% block sidebar %}{% endblock %}

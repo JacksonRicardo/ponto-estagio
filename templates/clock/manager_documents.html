@@ -1,0 +1,17 @@
+<section class="panel mt-4" id="sheet-documents">
+  <div class="panel-heading"><div><h2>Folhas recebidas para aprovação</h2><p>PDFs enviados por estagiários e bolsistas. Baixe o documento e registre a aprovação ou recusa.</p></div><span class="badge-soft">{{ document_page.paginator.count }} aguardando análise</span></div>
+  <div class="document-queue">
+    {% for document in document_page %}
+    <article class="document-card">
+      <div class="review-person"><span class="person-avatar" aria-hidden="true">{{ document.intern.initials }}</span><div><h3>{{ document.intern.name }}</h3><span class="text-muted">{{ document.intern.get_kind_display }} · {{ document.month|stringformat:'02d' }}/{{ document.year }} · Enviado em {{ document.uploaded_at|date:'d/m/Y H:i' }}</span></div></div>
+      <div class="review-actions"><a class="btn btn-outline-primary btn-sm" href="{% url 'sheet_document_download' document.pk %}">↓ Baixar PDF enviado</a><a class="text-link" href="{% url 'report' document.intern.pk %}?month={{ document.year }}-{{ document.month|stringformat:'02d' }}#sheet-submission">Ver folha e histórico →</a></div>
+      {% include 'clock/document_review_form.html' %}
+    </article>
+    {% empty %}<div class="empty-state"><span aria-hidden="true">▤</span><h3>Nenhuma folha aguardando análise</h3><p>Os PDFs enviados pelos estagiários e bolsistas aparecerão aqui.</p></div>{% endfor %}
+  </div>
+  {% if document_page.paginator.num_pages > 1 %}<nav class="records-pagination" aria-label="Páginas de folhas recebidas">
+    {% if document_page.has_previous %}<a class="btn btn-outline-primary btn-sm" href="?document_page={{ document_page.previous_page_number }}#sheet-documents">← Anterior</a>{% endif %}
+    <span>Página {{ document_page.number }} de {{ document_page.paginator.num_pages }}</span>
+    {% if document_page.has_next %}<a class="btn btn-outline-primary btn-sm" href="?document_page={{ document_page.next_page_number }}#sheet-documents">Próxima →</a>{% endif %}
+  </nav>{% endif %}
+</section>

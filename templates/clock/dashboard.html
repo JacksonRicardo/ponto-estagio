@@ -1,0 +1,44 @@
+{% extends 'base.html' %}{% block content %}
+<div class="punch-screen">
+<div class="page-heading"><div><span class="eyebrow">SEU DIA, NO SEU RITMO</span><h1 data-typewriter>Olá, {{ intern.name }}.</h1><p class="text-muted">{{ intern.get_kind_display }} · {{ intern.department }} · {{ intern.workplace }} · {{ intern.daily_hours|floatformat:"-2" }} horas por dia</p></div><a class="btn btn-outline-primary" href="{% url 'my_report' %}">Minha folha mensal →</a></div>
+
+{% if holiday_name %}
+<div class="holiday-alert" role="alert">
+  <span class="holiday-icon" aria-hidden="true">🗓</span>
+  <div>
+    <strong>FERIADO: {{ holiday_name }}</strong>
+    <small>Hoje é feriado — o registro de ponto está bloqueado e não é permitido bater o ponto.</small>
+  </div>
+</div>
+{% endif %}
+
+<div class="punch-layout"><section class="clock-card"><span class="badge-soft">{{ today|date:'l, d \d\e F' }}</span><div class="live-clock" data-clock>{% now 'H:i:s' %}</div><p>Horário de Brasília</p><hr><h2>{% if holiday_name %}Feriado{% else %}{{ next_label }}{% endif %}</h2>
+{% if holiday_name %}
+  <div class="holiday-block-card">
+    <strong>Ponto bloqueado no feriado</strong>
+    <small>{{ blocked }}</small>
+  </div>
+{% elif blocked %}
+  <div class="alert alert-warning">{{ blocked }}</div>
+{% elif next_kind %}
+<p>Permita o acesso à sua localização para registrar o ponto.</p>
+<p class="remote-punch-note">Fora do raio autorizado, o ponto fica aguardando aprovação do gestor.</p>
+<form method="post" action="{% url 'punch' %}" data-punch-form>{% csrf_token %}
+<input type="hidden" name="kind" value="{{ next_kind }}">
+<input type="hidden" name="request_id" value="{{ request_id }}">
+<input type="hidden" name="latitude"><input type="hidden" name="longitude"><input type="hidden" name="accuracy">
+<button type="submit" class="btn btn-primary w-100 punch-button"><span class="punch-button-icon" aria-hidden="true">◎</span><span data-punch-label>Registrar {{ next_label|lower }}</span></button>
+</form>
+<div class="geo-message mt-3" role="status" data-geo-status></div>
+{% else %}<p>Seus registros de hoje estão completos. Até a próxima jornada.</p>{% endif %}
+<div class="location-note"><span>◎</span><div><strong>{{ intern.workplace }}</strong><small>Raio autorizado: {{ intern.workplace.radius_m }} m<br>Precisão exigida: até ±{{ intern.workplace.max_accuracy_m }} m</small></div></div>
+</section>
+
+<section class="panel"><div class="panel-heading"><div><h2>Seus registros de hoje</h2><p>Registre apenas entrada e saída. O intervalo é autogerenciado, sem batidas ou desconto automático.</p></div></div><div class="timeline">
+{% for p in punches %}<article class="timeline-item"><span class="timeline-dot"></span><div><strong>{{ p.get_kind_display }}</strong>{% if p.review_status %}<span class="review-status review-status-{{ p.review_status }}">{{ p.get_review_status_display }}</span>{% if p.review_note %}<small>{{ p.review_note }}</small>{% endif %}{% endif %}<small>{{ p.workplace }} · {{ p.distance_m|floatformat:0 }} m do local</small><small>{% if p.reason %}Ajuste manual: {{ p.reason }}{% else %}{{ p.street_address }} · {{ p.latitude|floatformat:5 }}, {{ p.longitude|floatformat:5 }} · ±{{ p.accuracy_m|floatformat:0 }} m{% endif %}</small></div><time>{{ p.timestamp|date:'H:i:s' }}</time></article>
+{% empty %}<div class="empty-state"><span>◷</span><h3>{% if holiday_name %}Dia de descanso{% else %}Seu dia começa aqui{% endif %}</h3><p>{% if holiday_name %}Aproveite o feriado. O registro de ponto retorna no próximo dia útil.{% else %}Registre a entrada para iniciar sua jornada.{% endif %}</p></div>{% endfor %}
+</div><div class="info-note">A localização é solicitada apenas ao registrar uma batida. O sistema não acompanha seus deslocamentos.</div></section></div>
+
+<div class="stats-grid mt-4"><article class="stat-card"><span>Horas no mês</span><strong>{{ report.total }}</strong><small>Considerando os períodos já registrados</small></article><article class="stat-card"><span>Horas previstas</span><strong>{{ report.expected }}</strong><small>Dias úteis do vínculo até hoje</small></article><article class="stat-card"><span>Dias com batidas pendentes</span><strong>{{ report.pending }}</strong><small>Procure o gestor se esqueceu de bater ponto</small></article></div>
+</div>
+{% endblock %}

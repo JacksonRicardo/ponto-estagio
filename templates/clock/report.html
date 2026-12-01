@@ -1,0 +1,29 @@
+{% extends 'base.html' %}{% block content %}<div class="page-heading"><div><span class="eyebrow">REGISTROS E DOCUMENTOS</span><h1>Folha de ponto individual</h1><p class="text-muted">{{ report.kind|default:intern.get_kind_display }} · {{ report.intern }} · {{ report.department }} · {{ report.workplace }}</p></div><form method="get" class="d-flex gap-2"><label class="visually-hidden" for="month">Competência</label><input class="form-control" id="month" name="month" type="month" min="2000-01" max="2100-12" value="{{ month_value }}" required><button class="btn btn-outline-primary" type="submit">Consultar</button></form></div>
+<div class="report-toolbar"><div><span class="badge-soft">{% if sheet %}Competência fechada{% else %}Competência aberta{% endif %}</span> <span class="text-muted small">{{ report.document }} · {{ report.organization }}</span></div><div class="d-flex gap-2">{% if user.is_staff and not sheet %}<a class="btn btn-outline-primary btn-sm" href="{% url 'correction' intern.pk %}">Ajustar / justificar ponto</a>{% endif %}<a class="btn btn-primary btn-sm" href="{% url 'export' intern.pk 'pdf' %}?month={{ month_value }}">↓ Baixar PDF</a><a class="btn btn-outline-primary btn-sm" href="{% url 'export' intern.pk 'xlsx' %}?month={{ month_value }}">↓ Excel</a></div></div>
+<div class="stats-grid"><article class="stat-card"><span>Horas registradas</span><strong>{{ report.total }}</strong></article><article class="stat-card"><span>Previsto até a data</span><strong>{{ report.expected }}</strong></article><article class="stat-card accent balance-card"><span>Saldo da competência</span><strong>{{ report.balance }}</strong><small>Diferença informativa; sem aprovação automática de horas extras</small></article></div>
+{% if report.pending_reviews %}<div class="alert alert-info" role="status">{{ report.pending_reviews }} registro(s) em outra localidade aguardando aprovação. As horas desses dias ficam pendentes até a análise do gestor.</div>{% endif %}
+<section class="panel"><div class="table-responsive"><table class="table report-table"><thead><tr><th>Dia</th><th>Entrada</th>{% if show_breaks %}<th>Intervalo saída</th><th>Intervalo retorno</th>{% endif %}<th>Saída</th><th>Total</th><th>Situação</th>{% if user.is_staff and not sheet %}<th></th>{% endif %}</tr></thead><tbody>
+{% for row in report.rows %}
+<tr class="{% if row.is_holiday %}day-holiday{% elif row.off %}day-off{% endif %}">
+  <td><strong>{{ row.label }}</strong>{% if row.is_holiday %}<span class="holiday-badge">FERIADO</span>{% endif %}</td>
+  <td>{% if row.is_holiday %}<span class="text-muted">—</span>{% else %}{{ row.entry }}{% endif %}</td>
+  {% if show_breaks %}
+  <td>{{ row.break_out }}</td><td>{{ row.break_in }}</td>
+  {% endif %}
+  <td>{% if row.is_holiday %}<span class="text-muted">—</span>{% else %}{{ row.exit }}{% endif %}</td>
+  <td><strong>{{ row.worked }}</strong></td>
+  <td>
+    {% if row.is_holiday %}
+      <strong>{{ row.holiday_name }} — ponto não permitido</strong>
+    {% else %}
+      <span class="{% if row.pending %}text-warning-emphasis{% else %}text-muted{% endif %}">{{ row.status }}</span>
+    {% endif %}
+    {% if row.locations %}<details><summary>Localização das batidas</summary>{% for p in row.locations %}<small class="d-block">{{ p.kind }}{% if p.review_status %} ({{ p.review_status }}){% endif %}: {% if p.manual %}Ajuste manual: {{ p.reason }} ({{ p.author }}){% else %}{% if p.street %}{{ p.street }}{% elif p.workplace.address %}{{ p.workplace.address }}{% else %}Endereço não identificado{% endif %} ({{ p.latitude|floatformat:5 }}, {{ p.longitude|floatformat:5 }} · ±{{ p.accuracy_m|floatformat:0 }} m · distância {{ p.distance_m|floatformat:0 }} m){% endif %}{% if p.reviewer %} · Decisão de {{ p.reviewer }}: {{ p.review_note }}{% endif %}</small>{% endfor %}</details>{% endif %}
+  </td>
+  {% if user.is_staff and not sheet %}
+  <td class="text-end">{% if not row.is_holiday and row.status != 'Futuro' and row.status != 'Fora do vínculo' %}<a class="text-link" href="{% url 'correction' intern.pk %}?day={{ row.day }}">Ajustar</a>{% endif %}</td>
+  {% endif %}
+</tr>
+{% endfor %}
+</tbody></table></div></section>
+{% include 'clock/sheet_submission.html' %}{% endblock %}

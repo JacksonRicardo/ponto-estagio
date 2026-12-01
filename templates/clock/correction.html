@@ -1,0 +1,75 @@
+{% extends 'base.html' %}{% block content %}
+<div class="page-heading">
+  <div>
+    <span class="eyebrow">REVISÃO PELO GESTOR</span>
+    <h1>{{ title }}</h1>
+    <p class="text-muted">Ajuste todos os horários de um dia (ou de um período) de uma só vez, com justificativa.</p>
+  </div>
+  <a href="{% url 'report' intern.pk %}" class="btn btn-light">Voltar à folha</a>
+</div>
+
+<section class="panel form-panel">
+  <div class="info-note mb-4">
+    Preencha apenas os horários que deseja incluir ou corrigir (ex.: Entrada e Saída). Deixe em branco os horários que não precisam de alteração. As batidas originais permanecem preservadas no histórico de auditoria.
+  </div>
+  <form method="post">{% csrf_token %}{{ form.non_field_errors }}
+    <div class="form-grid">
+      <div class="field-group">
+        <label class="form-label" for="{{ form.day.id_for_label }}">{{ form.day.label }} <span class="required">*</span></label>
+        {{ form.day }}
+        {{ form.day.errors }}
+      </div>
+      <div class="field-group">
+        <label class="form-label" for="{{ form.end_day.id_for_label }}">{{ form.end_day.label }}</label>
+        {{ form.end_day }}
+        <div class="form-text">{{ form.end_day.help_text }}</div>
+        {{ form.end_day.errors }}
+      </div>
+      <div class="field-group">
+        <label class="form-label" for="{{ form.entry.id_for_label }}">{{ form.entry.label }}</label>
+        {{ form.entry }}
+        {{ form.entry.errors }}
+      </div>
+      <div class="field-group">
+        <label class="form-label" for="{{ form.exit.id_for_label }}">{{ form.exit.label }}</label>
+        {{ form.exit }}
+        {{ form.exit.errors }}
+      </div>
+      <div class="field-group">
+        <label class="form-label" for="{{ form.break_out.id_for_label }}">{{ form.break_out.label }}</label>
+        {{ form.break_out }}
+        {{ form.break_out.errors }}
+      </div>
+      <div class="field-group">
+        <label class="form-label" for="{{ form.break_in.id_for_label }}">{{ form.break_in.label }}</label>
+        {{ form.break_in }}
+        {{ form.break_in.errors }}
+      </div>
+      <div class="field-group wide">
+        <label class="form-label" for="{{ form.reason.id_for_label }}">{{ form.reason.label }} <span class="required">*</span></label>
+        {{ form.reason }}
+        {{ form.reason.errors }}
+      </div>
+    </div>
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">Salvar ajustes de horário</button>
+    </div>
+  </form>
+</section>
+
+<section class="panel mt-4">
+  <div class="panel-heading"><h2>Histórico de ajustes</h2></div>
+  <div class="table-responsive">
+    <table class="table">
+      <thead><tr><th>Registrado em</th><th>Batida</th><th>Horário ajustado</th><th>Justificativa</th><th>Responsável</th></tr></thead>
+      <tbody>
+        {% for item in history %}
+        <tr><td>{{ item.created_at|date:'d/m/Y H:i' }}</td><td>{{ item.get_kind_display }}</td><td>{{ item.timestamp|date:'d/m/Y H:i' }}</td><td>{{ item.reason }}</td><td>{{ item.author.username }}</td></tr>
+        {% empty %}
+        <tr><td colspan="5" class="p-4 text-muted">Nenhum ajuste registrado.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

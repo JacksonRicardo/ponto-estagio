@@ -1,0 +1,21 @@
+{% extends "admin/base.html" %}{% load static i18n %}
+{% block title %}{% if subtitle %}{{ subtitle }} · {% endif %}{{ title }} · {{ site_title }}{% endblock %}
+{% block extrahead %}{{ block.super }}<meta name="theme-color" content="#2f3973">{% endblock %}
+{% block responsive %}{{ block.super }}<link rel="stylesheet" href="{% static 'clock/admin.css' %}?v=senac-admin-20261125b">{% endblock %}
+{% block branding %}
+<a class="admin-brand" href="{% url 'admin:index' %}" aria-label="Senac Labs — administração">
+  <span class="admin-brand-mark"><img src="{% static 'clock/senac-labs-white.png' %}" alt="Senac Labs" width="1921" height="1081"></span>
+  <span class="admin-brand-caption">ADMINISTRAÇÃO</span>
+</a>
+{% if user.is_anonymous %}{% include "admin/color_theme_toggle.html" %}{% endif %}
+{% endblock %}
+{% block welcome-msg %}<span class="admin-welcome">Olá, <strong>{% firstof user.get_short_name user.get_username %}</strong></span>{% endblock %}
+{% block userlinks %}
+  <a href="{% url 'dashboard' %}">Ir para a plataforma</a>
+  {% if user.has_usable_password %}<a href="{% url 'admin:password_change' %}">Alterar senha</a>{% endif %}
+  <form id="logout-form" method="post" action="{% url 'admin:logout' %}">{% csrf_token %}<button type="submit">Sair</button></form>
+  {% include "admin/color_theme_toggle.html" %}
+{% endblock %}
+{% block footer %}
+<div class="admin-footer"><img src="{% static 'clock/senac-partners-white.png' %}" alt="Senac RN — Educação Inovadora — Senac Labs" width="431" height="67"><p>&copy; {% now "Y" %} Senac RN · Ponto Estágio &amp; Bolsa.<span>Todos os direitos reservados.</span></p></div>
+{% endblock %}

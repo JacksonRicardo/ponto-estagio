@@ -1,0 +1,69 @@
+<section class="panel mt-4" id="recent-records">
+  <div class="panel-heading">
+    <div><h2>Últimos registros</h2><p>Selecione uma pessoa para consultar o histórico, com 10 registros por página.</p></div>
+    {% if review_total %}<a class="btn btn-outline-primary btn-sm" href="#pending-reviews">{{ review_total }} aguardando aprovação ↓</a>{% else %}<span class="badge-soft">Histórico de ponto</span>{% endif %}
+  </div>
+  <div class="people-groups">
+    {% for group in people_groups %}
+    <section class="people-group" aria-label="{{ group.label }}">
+      <h3>{{ group.label }} <span class="badge-soft">{{ group.people|length }}</span></h3>
+      <div class="people-grid">
+        {% for person in group.people %}
+        <a class="person-chip {% if selected_person.pk == person.pk %}is-selected{% endif %}" href="?person={{ person.pk }}#person-history" {% if selected_person.pk == person.pk %}aria-current="true"{% endif %}>
+          <span class="person-avatar" aria-hidden="true">{{ person.initials }}</span>
+          <span class="person-info"><strong>{{ person.name }}</strong><small>{{ person.record_count }} registro{{ person.record_count|pluralize:"s" }}{% if not person.active %} · Inativo{% endif %}</small>
+          {% if person.awaiting_count %}<small class="review-count">{{ person.awaiting_count }} aguardando aprovação</small>{% endif %}</span>
+        </a>
+        {% empty %}<p class="text-muted small mb-0">Nenhuma pessoa cadastrada neste grupo.</p>{% endfor %}
+      </div>
+    </section>
+    {% endfor %}
+  </div>
+  <div id="person-history" class="person-history">
+    {% if selected_person %}
+    <div class="panel-heading history-heading"><div><h3>{{ selected_person.name }}</h3><p>{{ selected_person.get_kind_display }} · {{ history_page.paginator.count }} registro{{ history_page.paginator.count|pluralize:"s" }} · Mais recentes primeiro</p></div><a class="text-link" href="{% url 'report' selected_person.pk %}">Ver folha mensal →</a></div>
+    <div class="table-responsive"><table class="table history-table">
+      <thead><tr><th>Batida</th><th>Horário</th><th>Localização capturada</th><th>Distância / precisão</th><th>Validação</th></tr></thead>
+      <tbody>{% for p in history_page %}<tr>
+        <td><strong>{{ p.get_kind_display }}</strong></td>
+        <td><time>{{ p.timestamp|date:'d/m/Y H:i:s' }}</time></td>
+        <td><strong>{{ p.street_address }}</strong><small class="d-block text-muted">{{ p.latitude|floatformat:5 }}, {{ p.longitude|floatformat:5 }}<br>Local de referência: {{ p.workplace.name }}</small></td>
+        <td>{{ p.distance_m|floatformat:0 }} m / ±{{ p.accuracy_m|floatformat:0 }} m</td>
+        <td><span class="review-status review-status-{{ p.review_status }}">{{ p.get_review_status_display }}</span>
+          {% if p.reviewed_by %}<details class="review-details"><summary>Ver decisão</summary><p>{{ p.review_note }}</p><small>{{ p.reviewed_by.get_short_name|default:p.reviewed_by.username }} · {{ p.reviewed_at|date:'d/m/Y H:i' }}</small></details>{% endif %}
+        </td>
+      </tr>{% empty %}<tr><td colspan="5" class="text-muted p-4">Esta pessoa ainda não possui registros de ponto.</td></tr>{% endfor %}</tbody>
+    </table></div>
+    <nav class="records-pagination" aria-label="Páginas do histórico de ponto">
+      {% if history_page.has_previous %}<a class="btn btn-outline-primary btn-sm" href="?person={{ selected_person.pk }}&amp;page={{ history_page.previous_page_number }}#person-history">← Anterior</a>{% endif %}
+      <span>Página {{ history_page.number }} de {{ history_page.paginator.num_pages }}{% if history_page.paginator.count %} · {{ history_page.start_index }}–{{ history_page.end_index }} de {{ history_page.paginator.count }}{% endif %}</span>
+      {% if history_page.has_next %}<a class="btn btn-outline-primary btn-sm" href="?person={{ selected_person.pk }}&amp;page={{ history_page.next_page_number }}#person-history">Próxima →</a>{% endif %}
+    </nav>
+    {% else %}<div class="empty-state"><span aria-hidden="true">◷</span><h3>De quem você quer ver os registros?</h3><p>Clique no ícone de um bolsista ou estagiário acima.</p></div>{% endif %}
+  </div>
+</section>
+
+{% if review_total %}
+<section class="panel mt-4" id="pending-reviews">
+  <div class="panel-heading"><div><h2>Aprovação de outras localidades</h2><p>{% if selected_person %}Pendências de {{ selected_person.name }}.{% else %}Registros fora do raio autorizado aguardando análise do gestor.{% endif %}</p></div><span class="badge-soft">{{ review_page.paginator.count }} pendente{{ review_page.paginator.count|pluralize:"s" }}</span></div>
+  {% if selected_person %}<div class="review-filter"><a class="text-link" href="{% url 'dashboard' %}#pending-reviews">Ver todas as pendências ({{ review_total }}) →</a></div>{% endif %}
+  <div class="review-list">
+    {% for p in review_page %}
+    <article class="review-card" id="review-{{ p.pk }}">
+      <div class="review-person"><span class="person-avatar" aria-hidden="true">{{ p.intern.initials }}</span><div><h3>{{ p.intern.name }}</h3><span class="text-muted">{{ p.intern.get_kind_display }} · {{ p.get_kind_display }} · {{ p.timestamp|date:'d/m/Y H:i:s' }}</span></div></div>
+      <div class="review-location"><strong>{{ p.street_address }}</strong><p>{{ p.latitude|floatformat:5 }}, {{ p.longitude|floatformat:5 }} · Precisão: ±{{ p.accuracy_m|floatformat:0 }} m</p><p>{{ p.distance_m|floatformat:0 }} m de {{ p.workplace.name }} · Raio autorizado na batida: {{ p.location_snapshot.radius_m }} m</p></div>
+      <form method="post" action="{% url 'validate_punch' p.pk %}" class="review-form">{% csrf_token %}
+        <label class="form-label" for="review-note-{{ p.pk }}">Justificativa da decisão:</label>
+        <textarea class="form-control" id="review-note-{{ p.pk }}" name="note" rows="2" minlength="10" maxlength="500" required placeholder="Explique o motivo da aprovação ou recusa."></textarea>
+        <div class="review-actions"><button type="submit" name="decision" value="approved" class="btn btn-primary">✓ Aprovar localidade</button><button type="submit" name="decision" value="rejected" class="btn btn-outline-danger">Recusar</button></div>
+      </form>
+    </article>
+    {% empty %}<p class="text-muted px-4 pb-3">Esta pessoa não possui pendências de aprovação.</p>{% endfor %}
+  </div>
+  {% if review_page.paginator.num_pages > 1 %}<nav class="records-pagination" aria-label="Páginas de aprovações">
+    {% if review_page.has_previous %}<a class="btn btn-outline-primary btn-sm" href="?{% if selected_person %}person={{ selected_person.pk }}&amp;{% endif %}review_page={{ review_page.previous_page_number }}#pending-reviews">← Anterior</a>{% endif %}
+    <span>Página {{ review_page.number }} de {{ review_page.paginator.num_pages }}</span>
+    {% if review_page.has_next %}<a class="btn btn-outline-primary btn-sm" href="?{% if selected_person %}person={{ selected_person.pk }}&amp;{% endif %}review_page={{ review_page.next_page_number }}#pending-reviews">Próxima →</a>{% endif %}
+  </nav>{% endif %}
+</section>
+{% endif %}

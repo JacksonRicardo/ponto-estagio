@@ -1,0 +1,52 @@
+{% load static %}<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#2f3973"><title>{{ title|default:'Acesso' }} · Ponto Estágio · Senac RN</title>
+<link href="{% static 'vendor/bootstrap.min.css' %}" rel="stylesheet"><link href="{% static 'clock/app.css' %}?v=senac20261125u" rel="stylesheet">
+<script src="{% static 'clock/app.js' %}?v=senac20261125t" defer></script></head>
+<body class="{% block body_class %}{% endblock %}">
+{% if user.is_authenticated %}
+<script>if(window.innerWidth>850&&localStorage.getItem('senac_sidebar_collapsed')==='1'){document.body.classList.add('sidebar-collapsed');}</script>
+<header class="topbar">
+  <div class="topbar-left">
+    <button type="button" class="sidebar-toggle" data-sidebar-toggle aria-label="Recolher ou expandir menu" aria-controls="app-sidebar" aria-expanded="true" title="Recolher ou expandir menu">
+      <span aria-hidden="true">☰</span>
+    </button>
+    <a class="brand" href="{% url 'dashboard' %}" aria-label="Senac Labs — página inicial">
+      <span class="brand-mark"><img class="brand-logo" src="{% static 'clock/senac-labs-white.png' %}" alt="Senac Labs" width="1921" height="1081"></span>
+    </a>
+    <span class="breadcrumb-text">{{ title|default:'Ponto Estágio' }}</span>
+  </div>
+  <div class="account">
+    <span class="avatar">{{ user.username|first|upper }}</span>
+    <span class="account-details"><span class="account-name">{{ user.get_short_name|default:user.username }}</span><small>{% if user.is_staff %}Gestor{% else %}{{ user.intern.get_kind_display|default:"Estagiário / Bolsista" }}{% endif %}</small></span>
+    <a href="{% url 'password' %}" class="account-action">Senha</a>
+    <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="account-action account-logout" type="submit">Sair</button></form>
+  </div>
+</header>
+<aside class="sidebar" id="app-sidebar">
+  <div class="nav-caption">ÁREA DE TRABALHO</div>
+  <nav aria-label="Menu principal">
+    <a class="nav-item {% if request.resolver_match.url_name == 'dashboard' %}selected{% endif %}" href="{% url 'dashboard' %}"><span>◫</span> {% if user.is_staff %}Visão geral{% else %}Meu ponto{% endif %}</a>
+    {% if user.is_staff %}
+    <a class="nav-item {% if section == 'estagiarios' %}selected{% endif %}" href="{% url 'catalog' 'estagiarios' %}"><span>♙</span> Estagiários / Bolsistas</a>
+    <a class="nav-item {% if section == 'locais' %}selected{% endif %}" href="{% url 'catalog' 'locais' %}"><span>◎</span> Locais autorizados</a>
+    <a class="nav-item {% if section == 'feriados' %}selected{% endif %}" href="{% url 'catalog' 'feriados' %}"><span>▦</span> Feriados e recessos</a>
+    <a class="nav-item {% if section == 'instituicoes' %}selected{% endif %}" href="{% url 'catalog' 'instituicoes' %}"><span>▤</span> Instituições</a>
+    {% else %}<a class="nav-item {% if request.resolver_match.url_name == 'my_report' %}selected{% endif %}" href="{% url 'my_report' %}"><span>▤</span> Minha folha mensal</a>{% endif %}
+  </nav>
+  <div class="sidebar-bottom"><span class="secure-dot"></span> Seus registros em um só lugar<small>Horário de Brasília · UTC−3</small></div>
+</aside>
+<div class="sidebar-backdrop" data-sidebar-backdrop></div>
+<div class="app-shell">
+<main class="main-content">
+{% else %}<main class="login-main">{% endif %}
+{% if messages %}<div aria-live="polite">{% for message in messages %}<div class="alert {% if message.tags == 'error' %}alert-danger{% else %}alert-{{ message.tags }}{% endif %}" role="alert">{{ message }}</div>{% endfor %}</div>{% endif %}
+{% block content %}{% endblock %}
+</main>
+<footer class="footer">
+  <div class="footer-inner">
+    <img class="footer-logo" src="{% static 'clock/senac-partners-white.png' %}" alt="Fecomércio RN, Sesc e Senac" width="431" height="67" loading="lazy">
+    <p class="footer-copyright">&copy; {% now "Y" %} Senac RN · Ponto Estágio &amp; Bolsa.<span>Todos os direitos reservados.</span></p>
+  </div>
+</footer>
+{% if user.is_authenticated %}</div>{% endif %}</body></html>

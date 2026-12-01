@@ -1,0 +1,9 @@
+<form method="post" action="{% url 'validate_sheet' document.pk %}" class="document-review-form">
+  {% csrf_token %}
+  <label class="form-label" for="document-note-{{ document.pk }}">Justificativa da decisão:</label>
+  <textarea class="form-control" id="document-note-{{ document.pk }}" name="note" rows="2" minlength="10" maxlength="500" required placeholder="Registre o resultado da conferência do PDF."></textarea>
+  <div class="review-actions">
+    <button class="btn btn-primary" type="submit" name="decision" value="approved">✓ Aprovar folha</button>
+    <button class="btn btn-outline-danger" type="submit" name="decision" value="rejected">Recusar folha</button>
+  </div>
+</form>

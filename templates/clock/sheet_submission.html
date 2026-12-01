@@ -1,0 +1,40 @@
+<section class="panel mt-4 p-4" id="sheet-submission">
+  <span class="eyebrow">FECHAMENTO E ASSINATURA</span>
+  <h2 class="mt-2">Envie sua folha para aprovação</h2>
+  {% if user.is_staff %}
+    <p class="text-muted">Baixe o arquivo enviado, confira a folha e registre sua decisão. A aprovação do PDF é separada do fechamento dos registros da competência.</p>
+  {% else %}
+    <p class="text-muted">Baixe o PDF da folha, confira os dados, assine e anexe o arquivo para o gestor analisar. Limite de 5 MB.</p>
+    {{ form.non_field_errors }}
+    {% if can_upload %}
+    {% if latest_submission %}<p class="small text-muted">Você pode enviar uma nova versão. O arquivo e a decisão anteriores serão preservados.</p>{% endif %}
+    <form method="post" enctype="multipart/form-data" class="upload-form document-upload-form">
+      {% csrf_token %}<input type="hidden" name="action" value="upload">
+      <div class="field-group"><label class="form-label" for="{{ form.file.id_for_label }}">{{ form.file.label }}:</label>{{ form.file }}{{ form.file.errors }}</div>
+      <div class="form-check mt-3">{{ form.confirm }}<label class="form-check-label" for="{{ form.confirm.id_for_label }}">{{ form.confirm.label }}</label>{{ form.confirm.errors }}</div>
+      <button class="btn btn-primary mt-3" type="submit">Enviar PDF para aprovação</button>
+    </form>
+    {% elif latest_submission.status == 'pending' %}
+      <div class="alert alert-info" role="status">Seu PDF foi enviado e está aguardando aprovação do gestor. Você poderá enviar outra versão após a análise.</div>
+    {% else %}<p class="text-muted small">O envio está disponível para competências atuais ou anteriores dentro do seu vínculo.</p>{% endif %}
+  {% endif %}
+
+  <div class="document-history">
+    {% for document in submissions %}
+    <article class="document-card">
+      <div class="document-heading"><div><strong>Folha enviada em {{ document.uploaded_at|date:'d/m/Y H:i' }}</strong><small>{{ document.month|stringformat:'02d' }}/{{ document.year }}</small></div><span class="review-status review-status-{{ document.status }}">{{ document.get_status_display }}</span></div>
+      <a class="btn btn-outline-primary btn-sm mt-3" href="{% url 'sheet_document_download' document.pk %}">↓ Baixar arquivo enviado</a>
+      {% if document.reviewed_by %}<div class="document-decision"><p>{{ document.review_note }}</p><small>{{ document.reviewed_by.get_short_name|default:document.reviewed_by.username }} · {{ document.reviewed_at|date:'d/m/Y H:i' }}</small></div>{% endif %}
+      {% if user.is_staff and document.status == 'pending' %}{% include 'clock/document_review_form.html' %}{% endif %}
+    </article>
+    {% empty %}{% if user.is_staff %}<p class="text-muted small">O titular ainda não enviou um PDF desta competência.</p>{% endif %}{% endfor %}
+  </div>
+
+  {% if sheet %}<p class="small text-muted mt-4 mb-0">Registros da competência fechados em {{ sheet.closed_at|date:'d/m/Y H:i' }}.</p>
+  {% elif user.is_staff %}
+    <details class="period-close mt-4"><summary>Fechamento dos registros da competência</summary><p class="small text-muted mt-3">Disponível após o término do mês, sem pendências de ponto ou aprovação de localidades.</p>
+      {% if report.pending %}<p class="small text-muted">{{ report.pending }} dia(s) com pendências de ponto ou aprovação de localidade.</p>{% endif %}
+      <form method="post" data-confirm="Fechar esta competência e preservar os dados da folha?">{% csrf_token %}<input type="hidden" name="action" value="close"><button class="btn btn-outline-primary" type="submit">Fechar competência</button></form>
+    </details>
+  {% endif %}
+</section>
