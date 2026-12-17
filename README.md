@@ -124,3 +124,7 @@ Reúna os arquivos estáticos e inicie o servidor WSGI:
 Configure um proxy web com **HTTPS**, encaminhando as requisições para o Waitress e servindo os arquivos de `staticfiles/`. O comando `runserver` é destinado à execução local.
 
 Mantenha `private_uploads/` e `db.sqlite3` fora do acesso público. Faça backup do banco e dos documentos enviados em conjunto.
+
+---
+
+Desenvolvido com dedicação por Jackson Ricardo.
